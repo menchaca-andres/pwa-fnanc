@@ -1,0 +1,12 @@
+{
+  "name": "FNANC",
+  "short_name": "FNANC",
+  "description": "PWA para registrar y medir gastos personales.",
+  "theme_color": "#111827",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "lang": "es",
+  "icons": []
+}
