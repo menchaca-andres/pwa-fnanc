@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/dist
+.angular
+coverage
+FNANC
+docs
+.env
+.env.*
+!.env.ejemplo
+*.log
