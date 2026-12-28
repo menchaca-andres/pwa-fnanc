@@ -1,0 +1,8 @@
+node_modules
+dist
+.angular
+coverage
+bun.lock
+apps/api/src/generated
+FNANC_planificacion.md
+*.md

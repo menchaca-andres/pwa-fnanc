@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_local
+      POSTGRES_DB: fnanc
+    ports:
+      - '5432:5432'
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+      - ./infra/docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d fnanc']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      ENTORNO: desarrollo
+      PUERTO: 3000
+      URL_BASE_DATOS: postgresql://fnanc_api:fnanc_api_local@db:5432/fnanc?schema=public
+      SECRETO_ACCESO: secreto-desarrollo-solo-local-min-32-caracteres
+      CLAVE_API_CORREO: clave-correo-local
+      CLAVE_SECRETA_TURNSTILE: clave-turnstile-local
+      SECRETO_PROXY: secreto-proxy-local-cambiar
+      ORIGEN_WEB: http://localhost:4200
+    ports:
+      - '3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - '4200:4200'
+    depends_on:
+      - api
+
+volumes:
+  datos_postgres:

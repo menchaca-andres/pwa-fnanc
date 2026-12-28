@@ -1,0 +1,17 @@
+title = "Configuracion de Gitleaks para FNANC"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Marcadores ficticios exactos de desarrollo y pruebas locales"
+regexTarget = "secret"
+regexes = [
+  '''^cambiar-por-[a-z0-9-]+$''',
+  '''^secreto-(123456|654321)$''',
+  '''^secreto-desarrollo-solo-local-[a-z0-9-]+$''',
+  '''^secreto-proxy-local-cambiar$''',
+  '''^secreto-prueba-[a-z0-9-]+$''',
+  '''^clave-(correo|turnstile)-local$''',
+  '''^(fnanc_api_local|fnanc_respaldo_local|postgres_local)$''',
+]

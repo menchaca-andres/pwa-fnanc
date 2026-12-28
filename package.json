@@ -1,0 +1,38 @@
+{
+  "name": "fnanc",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "bun@1.3.13",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "trustedDependencies": [
+    "prisma",
+    "@prisma/engines",
+    "argon2",
+    "@swc/core"
+  ],
+  "overrides": {
+    "mysql2": "^3.25.0",
+    "effect": "^3.22.1"
+  },
+  "scripts": {
+    "build:contratos": "bun run --filter @fnanc/contratos build",
+    "build:api": "bun run --filter @fnanc/api build",
+    "build:web": "bun run --filter @fnanc/web build",
+    "build": "bun run build:contratos && bun run build:api && bun run build:web",
+    "typecheck": "bun run build:contratos && bun run --filter @fnanc/api prisma:generar && bun run --filter @fnanc/contratos typecheck && bun run --filter @fnanc/api typecheck && bun run --filter @fnanc/web typecheck",
+    "test": "bun run --filter @fnanc/contratos test && bun run --filter @fnanc/api test && bun run --filter @fnanc/web test",
+    "lint": "eslint .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}
