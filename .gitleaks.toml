@@ -1,0 +1,22 @@
+title = "Configuracion de Gitleaks para FNANC"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignorar bun.lock (no incluido en la lista de lockfiles por defecto de Gitleaks)"
+paths = [
+  '''(?:^|/)bun\.lock$''',
+]
+
+[[allowlists]]
+description = "Marcadores ficticios de desarrollo y pruebas locales"
+regexTarget = "secret"
+regexes = [
+  '''^cambiar-por-[a-z0-9-]+$''',
+  '''^secreto-desarrollo-solo-local-[a-z0-9-]+$''',
+  '''^secreto-proxy-local-cambiar$''',
+  '''^secreto-prueba-[a-z0-9-]+$''',
+  '''^clave-(correo|turnstile)-local$''',
+  '''^(fnanc_api_local|fnanc_respaldo_local|postgres_local)$''',
+]
