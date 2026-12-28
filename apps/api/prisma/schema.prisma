@@ -1,0 +1,18 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+model Moneda {
+  codigo    String @id @db.Char(3)
+  nombre    String @db.VarChar(40)
+  simbolo   String @db.VarChar(5)
+  decimales Int    @default(2) @db.SmallInt
+
+  @@map("monedas")
+}
