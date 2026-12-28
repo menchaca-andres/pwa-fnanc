@@ -22,7 +22,7 @@
     "build:api": "bun run --filter @fnanc/api build",
     "build:web": "bun run --filter @fnanc/web build",
     "build": "bun run build:contratos && bun run build:api && bun run build:web",
-    "typecheck": "bun run --filter @fnanc/contratos typecheck && bun run --filter @fnanc/api typecheck && bun run --filter @fnanc/web typecheck",
+    "typecheck": "bun run build:contratos && bun run --filter @fnanc/api prisma:generar && bun run --filter @fnanc/contratos typecheck && bun run --filter @fnanc/api typecheck && bun run --filter @fnanc/web typecheck",
     "test": "bun run --filter @fnanc/contratos test && bun run --filter @fnanc/api test && bun run --filter @fnanc/web test",
     "lint": "eslint .",
     "format:check": "prettier --check ."
