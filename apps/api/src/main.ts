@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModulo } from './app.modulo';
 import { validarVariablesEntorno } from './comun/configuracion/variables-entorno';
@@ -13,6 +14,7 @@ async function iniciar(): Promise<void> {
 
   aplicacion.setGlobalPrefix('api/v1');
   aplicacion.use(helmet());
+  aplicacion.use(cookieParser());
   aplicacion.useGlobalFilters(new ExcepcionGlobalFiltro());
   aplicacion.enableShutdownHooks();
 

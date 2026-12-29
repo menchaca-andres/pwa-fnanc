@@ -1,16 +1,13 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client';
+import { CONFIGURACION_ENTORNO, type VariablesEntorno } from '../configuracion/variables-entorno';
 
 @Injectable()
 export class PrismaServicio extends PrismaClient implements OnModuleDestroy {
-  constructor() {
-    const urlBaseDatos =
-      process.env.URL_BASE_DATOS ??
-      'postgresql://fnanc_api:fnanc_api_local@localhost:5432/fnanc?schema=public';
-
+  constructor(@Inject(CONFIGURACION_ENTORNO) configuracion: VariablesEntorno) {
     const adaptador = new PrismaPg({
-      connectionString: urlBaseDatos,
+      connectionString: configuracion.URL_BASE_DATOS,
     });
 
     super({ adapter: adaptador });

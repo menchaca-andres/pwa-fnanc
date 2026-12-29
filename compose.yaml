@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: postgres_local
       POSTGRES_DB: fnanc
     ports:
-      - '5432:5432'
+      - '${PUERTO_DB_LOCAL:-5433}:5432'
     volumes:
       - datos_postgres:/var/lib/postgresql/data
       - ./infra/docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
@@ -26,15 +26,12 @@ services:
     build:
       context: .
       dockerfile: infra/docker/api.Dockerfile
+    env_file:
+      - .env
     environment:
-      ENTORNO: desarrollo
-      PUERTO: 3000
       URL_BASE_DATOS: postgresql://fnanc_api:fnanc_api_local@db:5432/fnanc?schema=public
-      SECRETO_ACCESO: secreto-desarrollo-solo-local-min-32-caracteres
-      CLAVE_API_CORREO: clave-correo-local
-      CLAVE_SECRETA_TURNSTILE: clave-turnstile-local
-      SECRETO_PROXY: secreto-proxy-local-cambiar
-      ORIGEN_WEB: http://localhost:4200
+      HOST_SMTP_LOCAL: mailpit
+      PUERTO_SMTP_LOCAL: 1025
     ports:
       - '3000:3000'
     depends_on:

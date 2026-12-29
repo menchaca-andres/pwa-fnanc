@@ -1,6 +1,13 @@
 import { timingSafeEqual } from 'node:crypto';
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request } from 'express';
+import { CONFIGURACION_ENTORNO, type VariablesEntorno } from '../configuracion/variables-entorno';
 
 export const CABECERA_SECRETO_PROXY = 'x-secreto-proxy';
 export const RUTA_SALUD = '/api/v1/salud';
@@ -20,8 +27,8 @@ export function compararSecretoEnTiempoConstante(recibido: string, esperado: str
 export class ProxyGuarda implements CanActivate {
   private readonly secretoEsperado: string;
 
-  constructor() {
-    this.secretoEsperado = process.env.SECRETO_PROXY ?? '';
+  constructor(@Inject(CONFIGURACION_ENTORNO) configuracion: VariablesEntorno) {
+    this.secretoEsperado = configuracion.SECRETO_PROXY;
   }
 
   canActivate(contexto: ExecutionContext): boolean {

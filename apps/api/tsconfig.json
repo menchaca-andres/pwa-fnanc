@@ -10,6 +10,12 @@
     "emitDecoratorMetadata": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.ts", "vitest.setup.ts"],
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.ts",
+    "vitest.integracion.config.ts",
+    "vitest.setup.ts"
+  ],
   "exclude": ["node_modules", "dist", "src/generated"]
 }
