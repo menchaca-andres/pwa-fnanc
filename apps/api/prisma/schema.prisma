@@ -8,11 +8,135 @@ generator client {
   moduleFormat = "cjs"
 }
 
+enum TipoMovimiento {
+  INGRESO
+  ASIGNACION
+  LIBERACION
+  GASTO
+  REVERSO
+
+  @@map("tipo_movimiento")
+}
+
+enum TipoToken {
+  VERIFICAR_CORREO
+  RESTABLECER_CONTRASENA
+
+  @@map("tipo_token")
+}
+
 model Moneda {
-  codigo    String @id @db.Char(3)
-  nombre    String @db.VarChar(40)
-  simbolo   String @db.VarChar(5)
-  decimales Int    @default(2) @db.SmallInt
+  codigo    String    @id @db.Char(3)
+  nombre    String    @db.VarChar(40)
+  simbolo   String    @db.VarChar(5)
+  decimales Int       @default(2) @db.SmallInt
+  usuarios  Usuario[]
 
   @@map("monedas")
+}
+
+model Usuario {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombres            String              @db.VarChar(80)
+  apellidos          String              @db.VarChar(80)
+  correo             String              @db.VarChar(254)
+  contrasenaHash     String              @map("contrasena_hash")
+  monedaCodigo       String              @map("moneda_codigo") @db.Char(3)
+  correoVerificadoEn DateTime?           @map("correo_verificado_en") @db.Timestamptz(6)
+  creadoEn           DateTime            @default(now()) @map("creado_en") @db.Timestamptz(6)
+  actualizadoEn      DateTime            @default(now()) @map("actualizado_en") @db.Timestamptz(6)
+  moneda             Moneda              @relation(fields: [monedaCodigo], references: [codigo])
+  sesiones           Sesion[]
+  tokensVerificacion TokenVerificacion[]
+  categorias         Categoria[]
+  movimientos        Movimiento[]
+  eventosAuditoria   EventoAuditoria[]
+
+  @@map("usuarios")
+}
+
+model Sesion {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId  String    @map("usuario_id") @db.Uuid
+  familiaId  String    @map("familia_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiraEn   DateTime  @map("expira_en") @db.Timestamptz(6)
+  usadaEn    DateTime? @map("usada_en") @db.Timestamptz(6)
+  revocadaEn DateTime? @map("revocada_en") @db.Timestamptz(6)
+  creadoEn   DateTime  @default(now()) @map("creado_en") @db.Timestamptz(6)
+  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId], map: "idx_sesiones_usuario")
+  @@index([familiaId], map: "idx_sesiones_familia")
+  @@map("sesiones")
+}
+
+model TokenVerificacion {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tipo      TipoToken
+  tokenHash String    @unique @map("token_hash")
+  expiraEn  DateTime  @map("expira_en") @db.Timestamptz(6)
+  usadoEn   DateTime? @map("usado_en") @db.Timestamptz(6)
+  creadoEn  DateTime  @default(now()) @map("creado_en") @db.Timestamptz(6)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, tipo], map: "idx_tokens_verificacion_usuario_tipo")
+  @@map("tokens_verificacion")
+}
+
+model Categoria {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId   String       @map("usuario_id") @db.Uuid
+  nombre      String       @db.VarChar(40)
+  color       String       @db.Char(7)
+  archivadaEn DateTime?    @map("archivada_en") @db.Timestamptz(6)
+  creadoEn    DateTime     @default(now()) @map("creado_en") @db.Timestamptz(6)
+  usuario     Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  movimientos Movimiento[]
+
+  @@unique([id, usuarioId])
+  @@map("categorias")
+}
+
+model Movimiento {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId           String         @map("usuario_id") @db.Uuid
+  categoriaId         String?        @map("categoria_id") @db.Uuid
+  tipo                TipoMovimiento
+  montoCentimos       BigInt         @map("monto_centimos")
+  efectoSaldo         BigInt         @map("efecto_saldo")
+  efectoDisponible    BigInt         @map("efecto_disponible")
+  disponibleAnterior  BigInt?        @map("disponible_anterior")
+  disponiblePosterior BigInt?        @map("disponible_posterior")
+  nota                String?        @db.VarChar(140)
+  fechaOperacion      DateTime       @map("fecha_operacion") @db.Date
+  claveIdempotencia   String         @map("clave_idempotencia") @db.Uuid
+  hashSolicitud       String         @map("hash_solicitud") @db.Char(64)
+  reversaDeId         String?        @unique @map("reversa_de_id") @db.Uuid
+  creadoEn            DateTime       @default(now()) @map("creado_en") @db.Timestamptz(6)
+  usuario             Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  categoria           Categoria?     @relation(fields: [categoriaId, usuarioId], references: [id, usuarioId], onDelete: NoAction, onUpdate: NoAction)
+  reversaDe           Movimiento?    @relation("ReversoMovimiento", fields: [reversaDeId, usuarioId], references: [id, usuarioId], onDelete: NoAction, onUpdate: NoAction)
+  reverso             Movimiento?    @relation("ReversoMovimiento")
+
+  @@unique([id, usuarioId])
+  @@unique([reversaDeId, usuarioId])
+  @@unique([usuarioId, claveIdempotencia])
+  @@index([usuarioId, creadoEn(sort: Desc), id(sort: Desc)], map: "idx_movimientos_historial")
+  @@index([usuarioId, fechaOperacion(sort: Desc)], map: "idx_movimientos_fecha")
+  @@index([categoriaId], map: "idx_movimientos_categoria")
+  @@map("movimientos")
+}
+
+model EventoAuditoria {
+  id        BigInt   @id @default(autoincrement())
+  usuarioId String?  @map("usuario_id") @db.Uuid
+  accion    String   @db.VarChar(50)
+  ip        String?  @db.Inet
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId, creadoEn(sort: Desc)], map: "idx_eventos_auditoria_usuario_fecha")
+  @@map("eventos_auditoria")
 }

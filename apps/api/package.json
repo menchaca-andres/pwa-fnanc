@@ -4,10 +4,13 @@
   "private": true,
   "scripts": {
     "prisma:generar": "prisma generate",
+    "prisma:migrar:desplegar": "prisma migrate deploy",
     "build": "bun run prisma:generar && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "start": "node dist/main.js"
+    "test:integracion": "vitest run --config vitest.integracion.config.ts",
+    "start": "node dist/main.js",
+    "start:local": "node --env-file=../../.env dist/main.js"
   },
   "dependencies": {
     "@fnanc/contratos": "workspace:*",
@@ -17,7 +20,9 @@
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.0.0",
     "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.0",
@@ -26,7 +31,9 @@
   "devDependencies": {
     "@nestjs/testing": "^11.0.0",
     "@swc/core": "^1.10.0",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.0.0",
     "@types/supertest": "^7.2.1",
